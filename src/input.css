@@ -1,0 +1,74 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
+
+@import "tailwindcss";
+
+/* --- CUSTOM SOVIET STYLES --- */
+
+body {
+    font-family: "Space Mono", "Courier New", monospace;
+    background: radial-gradient(
+        ellipse at top,
+        #1c1c1c 0%,
+        #0a0a0a 40%,
+        #000000 100%
+    );
+    background-attachment: fixed;
+    overflow: hidden;
+    height: 100vh;
+    margin: 0;
+    padding: 40px 0px;
+}
+
+#render-target {
+    white-space: pre;
+    overflow-x: hidden;
+    font-variant-ligatures: none;
+    -webkit-font-smoothing: none;
+    text-rendering: optimizeSpeed;
+    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+    line-height: 1;
+}
+
+.w-off {
+    color: #222;
+}
+.w-on {
+    color: #facc15;
+    text-shadow:
+        0 0 15px rgba(250, 204, 21, 0.5),
+        0 0 5px rgba(250, 204, 21, 0.3);
+    font-weight: 700;
+}
+
+.cursor-blink {
+    animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
+.crt-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
+        radial-gradient(
+            circle at center,
+            transparent 60%,
+            rgba(0, 0, 0, 0.4) 100%
+        );
+    background-size:
+        100% 3px,
+        100% 100%;
+    pointer-events: none;
+    z-index: 50;
+}

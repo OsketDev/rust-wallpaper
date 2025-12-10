@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>SOVIET_OS // PATCH_1.0.5</title>
+        <link rel="stylesheet" href="./style.css" />
+        <!--<script src="https://cdn.tailwindcss.com"></script>-->
+    </head>
+    <body
+        class="flex flex-col justify-between selection:bg-green-900 selection:text-white"
+    >
+        <div class="crt-overlay"></div>
+
+        <!-- HEADER -->
+        <header
+            class="w-full p-4 md:p-6 flex justify-between items-start z-20 select-none"
+        >
+            <div
+                class="text-xs md:text-base text-green-600/90 font-bold tracking-widest flex flex-col gap-1"
+            >
+                <div class="flex items-center gap-3">
+                    <span
+                        class="w-2 h-2 md:w-3 md:h-3 bg-green-600 rounded-full animate-pulse shadow-[0_0_8px_rgba(22,163,74,0.6)]"
+                    ></span>
+                    <span>SYS.STATUS: ONLINE</span>
+                </div>
+                <div
+                    class="opacity-60 font-normal font-mono text-[10px] md:text-xs mt-1"
+                >
+                    > LISTENING_PORT: 8080<span class="cursor-blink">_</span>
+                </div>
+            </div>
+
+            <div
+                class="hidden md:block text-xs text-green-800/80 text-right font-mono"
+            >
+                <div>MEM: 64KB OK</div>
+                <div>UPTIME: 99999h</div>
+            </div>
+        </header>
+
+        <!-- ARTWORK -->
+        <!-- Важно: items-end выравнивает дома по низу -->
+        <main
+            class="flex-grow flex items-end justify-center pb-0 relative z-10 w-full overflow-hidden"
+        >
+            <div
+                class="absolute bottom-0 w-full h-32 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none z-20"
+            ></div>
+
+            <!--
+           Убрал классы размера шрифта Tailwind и перенес логику в JS,
+           чтобы синхронизировать размер шрифта и расчет ширины.
+        -->
+            <pre
+                id="render-target"
+                class="font-bold select-none text-center whitespace-pre text-neutral-800 transition-opacity duration-1000 opacity-0 relative z-10"
+            >
+            <!-- JS GENERATED -->
+        </pre>
+        </main>
+
+        <!-- FOOTER -->
+        <footer
+            class="w-full p-4 md:p-6 flex justify-between items-end z-30 select-none text-[10px] md:text-sm tracking-wider"
+        >
+            <div class="text-green-900/40 font-mono">
+                ARCH_KERNEL_6.8.9-zen1
+            </div>
+            <div class="text-green-800/60 font-bold">[SECURE_CONNECTION]</div>
+        </footer>
+
+        <script>
+            const CFG = {
+                FLOORS: 16,
+                GAP_CHARS: 4, // Увеличил зазор, чтобы дома не слипались
+                TICK_RATE: 200,
+            };
+
+            const renderTarget = document.getElementById("render-target");
+            let windowsRegistry = [];
+
+            const getBuildingParts = () => {
+                return {
+                    // Все части должны быть СТРОГО одной длины (29 символов)
+                    roof: "  _________________________  ",
+                    top: " /                         \\ ",
+                    floor: " |   [W]   [W]   [W]   [W]   | ",
+                    bot1: " |___________________________| ",
+                    bot2: "    | |      __|__      | |    ",
+                    bot3: "____|_|_____|_____|_____|_|____",
+                };
+            };
+
+            const generateCity = () => {
+                const screenWidthPx = window.innerWidth;
+                const buildingCharWidth = 29;
+
+                // --- ЛОГИКА АДАПТАЦИИ (Manual Override) ---
+                // Мы вручную задаем размер шрифта в PX в зависимости от ширины экрана,
+                // и используем ЭТО ЖЕ значение для расчета количества зданий.
+                let fontSizePx = 10;
+                let charWidthPxEstimate = 6; // Примерная ширина символа при этом font-size
+
+                if (screenWidthPx >= 1920) {
+                    fontSizePx = 18; // Большой монитор
+                    charWidthPxEstimate = 10.85; // Подгонка под Space Mono 18px
+                } else if (screenWidthPx >= 1280) {
+                    fontSizePx = 14;
+                    charWidthPxEstimate = 8.45;
+                } else if (screenWidthPx >= 768) {
+                    fontSizePx = 12;
+                    charWidthPxEstimate = 7.25;
+                }
+
+                // Применяем размер шрифта прямо в стиль
+                renderTarget.style.fontSize = `${fontSizePx}px`;
+                renderTarget.style.lineHeight = `${fontSizePx}px`; // Line-height = font-size для ASCII (важно!)
+
+                // Расчет ширины одного блока здания + отступа
+                const totalBuildingWidthPx =
+                    (buildingCharWidth + CFG.GAP_CHARS) * charWidthPxEstimate;
+
+                // Расчет количества.
+                // Math.floor - округляем вниз
+                // -1 - "ПДД" (правило дедовского доступа), оставляем запасное место, чтобы точно не врапнулось
+                let count = Math.floor(screenWidthPx / totalBuildingWidthPx);
+
+                // Защита от жадности (чтобы не упиралось в края)
+                if (screenWidthPx % totalBuildingWidthPx < 100) {
+                    count = count - 1;
+                }
+
+                if (count < 1) count = 1;
+                if (count > 10) count = 10;
+
+                // Генерация строк
+                const parts = getBuildingParts();
+                const height = 2 + CFG.FLOORS + 3;
+                let lines = new Array(height).fill("");
+                const gapStr = " ".repeat(CFG.GAP_CHARS);
+
+                for (let b = 0; b < count; b++) {
+                    lines[0] += parts.roof + gapStr;
+                    lines[1] += parts.top + gapStr;
+                    for (let f = 0; f < CFG.FLOORS; f++) {
+                        lines[2 + f] += parts.floor + gapStr;
+                    }
+                    lines[2 + CFG.FLOORS] += parts.bot1 + gapStr;
+                    lines[2 + CFG.FLOORS + 1] += parts.bot2 + gapStr;
+                    lines[2 + CFG.FLOORS + 2] += parts.bot3 + gapStr;
+                }
+
+                // Рендер
+                const raw = lines.join("\n");
+                renderTarget.innerHTML = raw.replace(
+                    /\[W\]/g,
+                    `[<span class="win w-off">#</span>]`,
+                );
+                windowsRegistry = document.querySelectorAll(".win");
+
+                requestAnimationFrame(() => {
+                    renderTarget.classList.remove("opacity-0");
+                });
+            };
+
+            const tick = () => {
+                if (!windowsRegistry.length) return;
+                const amountToChange = Math.floor(Math.random() * 3) + 1;
+
+                for (let i = 0; i < amountToChange; i++) {
+                    const idx = Math.floor(
+                        Math.random() * windowsRegistry.length,
+                    );
+                    const win = windowsRegistry[idx];
+                    const isLit = win.classList.contains("w-on");
+
+                    if (isLit) {
+                        if (Math.random() > 0.4)
+                            win.classList.replace("w-on", "w-off");
+                    } else {
+                        if (Math.random() > 0.92)
+                            win.classList.replace("w-off", "w-on");
+                    }
+                }
+            };
+
+            generateCity();
+            setInterval(tick, CFG.TICK_RATE);
+
+            let resizeTimeout;
+            window.addEventListener("resize", () => {
+                renderTarget.classList.add("opacity-0");
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(generateCity, 500);
+            });
+        </script>
+    </body>
+</html>
